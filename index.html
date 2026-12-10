@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="ms">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#4c1d95" />
-  <title>AVLINK FAB - Sistem Pinjaman LCD</title>
+  <title>AVLINK FAB - LCD Loan System</title>
   <link rel="manifest" href="manifest.json" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
@@ -23,7 +23,7 @@
           <span class="bg-amber-400 text-purple-950 text-xs font-extrabold px-2 py-0.5 rounded">UiTM FAB</span>
           <h1 class="text-lg font-bold tracking-tight">AVLINK LCD</h1>
         </div>
-        <p class="text-xs text-purple-200 mt-0.5">Bilik AV, Fakulti Alam Bina</p>
+        <p class="text-xs text-purple-200 mt-0.5">AV Room, Faculty of Built Environment</p>
       </div>
       <button onclick="fetchData()" class="bg-white/15 hover:bg-white/25 active:scale-95 transition p-2 rounded-lg text-xs font-medium flex items-center gap-1">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
@@ -38,15 +38,15 @@
     <!-- Status Summary Cards -->
     <div class="grid grid-cols-3 gap-2.5 mb-5">
       <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm text-center">
-        <p class="text-xs text-slate-500 font-medium">Tersedia</p>
+        <p class="text-xs text-slate-500 font-medium">Available</p>
         <p id="count-available" class="text-2xl font-extrabold text-emerald-600 mt-0.5">-</p>
       </div>
       <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm text-center">
-        <p class="text-xs text-slate-500 font-medium">Dipinjam</p>
+        <p class="text-xs text-slate-500 font-medium">On Loan</p>
         <p id="count-borrowed" class="text-2xl font-extrabold text-amber-600 mt-0.5">-</p>
       </div>
       <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm text-center">
-        <p class="text-xs text-slate-500 font-medium">Jumlah Unit</p>
+        <p class="text-xs text-slate-500 font-medium">Total Units</p>
         <p id="count-total" class="text-2xl font-extrabold text-slate-700 mt-0.5">-</p>
       </div>
     </div>
@@ -54,67 +54,67 @@
     <!-- Navigation Tabs -->
     <div class="flex bg-slate-200/80 p-1 rounded-xl mb-5">
       <button id="tab-btn-pinjam" onclick="switchTab('pinjam')" class="flex-1 py-2.5 text-sm font-bold rounded-lg bg-white text-purple-900 shadow-sm transition">
-        Pinjam LCD
+        Borrow LCD
       </button>
       <button id="tab-btn-pulang" onclick="switchTab('pulang')" class="flex-1 py-2.5 text-sm font-bold rounded-lg text-slate-600 transition">
-        Pulangkan LCD
+        Return LCD
       </button>
       <button id="tab-btn-senarai" onclick="switchTab('senarai')" class="flex-1 py-2.5 text-sm font-bold rounded-lg text-slate-600 transition">
-        Status Unit
+        Unit Status
       </button>
     </div>
 
     <!-- Loading Indicator -->
     <div id="loading" class="flex flex-col items-center justify-center py-12">
       <div class="loader mb-3"></div>
-      <p class="text-sm text-slate-500">Menyambung ke pangkalan data Bilik AV...</p>
+      <p class="text-sm text-slate-500">Connecting to AV Room database...</p>
     </div>
 
-    <!-- TAB 1: BORANG PINJAM -->
+    <!-- TAB 1: BORROW FORM -->
     <section id="tab-pinjam" class="hidden">
       <form id="borrowForm" onsubmit="submitBorrow(event)" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-        <h2 class="text-base font-bold text-slate-800 border-b pb-2">Borang Pinjaman LCD</h2>
+        <h2 class="text-base font-bold text-slate-800 border-b pb-2">LCD Loan Form</h2>
 
-        <!-- Tarikh & Masa Automatik -->
+        <!-- Auto Date & Time -->
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Tarikh *</label>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Date *</label>
             <input type="text" id="input-tarikh" required class="w-full p-2.5 bg-slate-100 border border-slate-300 rounded-xl text-sm font-semibold text-slate-700" />
           </div>
           <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Masa *</label>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Time *</label>
             <input type="text" id="input-masa" required class="w-full p-2.5 bg-slate-100 border border-slate-300 rounded-xl text-sm font-semibold text-slate-700" />
           </div>
         </div>
 
-        <!-- Pemilihan Unit LCD -->
+        <!-- LCD Unit Selection -->
         <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Pilih Unit LCD (No. Tandaan) *</label>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Select LCD Unit (Tag Number) *</label>
           <select id="select-lcd" onchange="onSelectLCD()" required class="w-full p-3 bg-purple-50 border border-purple-300 rounded-xl text-sm font-bold text-purple-950 focus:ring-2 focus:ring-purple-700 outline-none">
-            <option value="">-- Sila Pilih Unit LCD --</option>
+            <option value="">-- Please Select LCD Unit --</option>
           </select>
         </div>
 
-        <!-- Paparan Automatik Brand, No Tandaan, No Siri -->
+        <!-- Auto Specs Display: Brand, Tag Number, Serial Number -->
         <div id="lcd-specs-box" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-3 grid grid-cols-3 gap-2 text-center">
           <div>
-            <p class="text-[10px] font-bold uppercase text-slate-400">Brand LCD</p>
+            <p class="text-[10px] font-bold uppercase text-slate-400">LCD Brand</p>
             <p id="spec-brand" class="text-xs font-extrabold text-slate-800 mt-0.5">-</p>
           </div>
           <div class="border-x border-slate-200">
-            <p class="text-[10px] font-bold uppercase text-slate-400">No. Tandaan</p>
+            <p class="text-[10px] font-bold uppercase text-slate-400">Tag Number</p>
             <p id="spec-tag" class="text-xs font-extrabold text-purple-900 mt-0.5">-</p>
           </div>
           <div>
-            <p class="text-[10px] font-bold uppercase text-slate-400">No. Siri</p>
+            <p class="text-[10px] font-bold uppercase text-slate-400">Serial Number</p>
             <p id="spec-serial" class="text-xs font-extrabold text-slate-800 mt-0.5">-</p>
           </div>
         </div>
 
-        <!-- Maklumat Peminjam -->
+        <!-- Borrower Details -->
         <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Nama Penuh *</label>
-          <input type="text" id="input-nama" required placeholder="Contoh: Ahmad Daniel Bin Zulkifli" class="w-full p-3 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-purple-700 outline-none" />
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Full Name *</label>
+          <input type="text" id="input-nama" required placeholder="e.g. Ahmad Daniel Bin Zulkifli" class="w-full p-3 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-purple-700 outline-none" />
         </div>
 
         <div class="grid grid-cols-2 gap-3">
@@ -131,12 +131,12 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Course Code *</label>
-            <input type="text" id="input-course" required placeholder="Contoh: AP243" class="w-full p-3 bg-slate-50 border border-slate-300 rounded-xl text-sm uppercase focus:ring-2 focus:ring-purple-700 outline-none" />
+            <input type="text" id="input-course" required placeholder="e.g. AP243" class="w-full p-3 bg-slate-50 border border-slate-300 rounded-xl text-sm uppercase focus:ring-2 focus:ring-purple-700 outline-none" />
           </div>
           <div>
             <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Semester *</label>
             <select id="input-semester" required class="w-full p-3 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-purple-700 outline-none">
-              <option value="">-- Pilih --</option>
+              <option value="">-- Select --</option>
               <option value="1">Semester 1</option>
               <option value="2">Semester 2</option>
               <option value="3">Semester 3</option>
@@ -145,70 +145,70 @@
               <option value="6">Semester 6</option>
               <option value="7">Semester 7</option>
               <option value="8">Semester 8</option>
-              <option value="Staf/Pensyarah">Staf / Pensyarah</option>
+              <option value="Staff/Lecturer">Staff / Lecturer</option>
             </select>
           </div>
         </div>
 
         <div>
           <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Lecturer's Name *</label>
-          <input type="text" id="input-lecturer" required placeholder="Contoh: Dr. Siti Aminah / En. Hafiz" class="w-full p-3 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-purple-700 outline-none" />
+          <input type="text" id="input-lecturer" required placeholder="e.g. Dr. Siti Aminah / Mr. Hafiz" class="w-full p-3 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-purple-700 outline-none" />
         </div>
 
         <button type="submit" id="btn-submit-borrow" class="w-full bg-purple-900 hover:bg-purple-800 active:scale-[0.99] text-white font-bold py-3.5 rounded-xl shadow-md transition text-sm">
-          Sahkan Pinjaman LCD
+          Confirm LCD Loan
         </button>
       </form>
     </section>
 
-    <!-- TAB 2: PULANGKAN LCD -->
+    <!-- TAB 2: RETURN LCD -->
     <section id="tab-pulang" class="hidden space-y-3">
       <div class="bg-amber-50 border border-amber-200 p-3 rounded-xl text-xs text-amber-800">
-        Pilih rekod pinjaman aktif di bawah untuk merekodkan pemulangan LCD ke Bilik AV.
+        Select an active loan record below to confirm returning the LCD to the AV Room.
       </div>
       <div id="active-loans-list" class="space-y-3"></div>
     </section>
 
-    <!-- TAB 3: SENARAI SEMUA ASET LCD -->
+    <!-- TAB 3: ALL LCD ASSETS LIST -->
     <section id="tab-senarai" class="hidden space-y-2.5">
       <div id="all-lcd-list" class="space-y-2.5"></div>
     </section>
 
   </main>
 
-  <!-- Modal Pemulangan -->
+  <!-- Return Modal -->
   <div id="returnModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4">
-      <h3 class="text-base font-bold text-slate-900 border-b pb-2">Borang Pemulangan LCD</h3>
+      <h3 class="text-base font-bold text-slate-900 border-b pb-2">LCD Return Form</h3>
       <p id="modal-info" class="text-xs bg-purple-50 text-purple-950 p-2.5 rounded-lg font-medium"></p>
 
       <div class="grid grid-cols-2 gap-2.5">
         <div>
-          <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Tarikh Pulang *</label>
+          <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Return Date *</label>
           <input type="text" id="modal-tarikh" required class="w-full p-2.5 bg-slate-100 border border-slate-300 rounded-xl text-xs font-bold text-slate-700" />
         </div>
         <div>
-          <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Masa Pulang *</label>
+          <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Return Time *</label>
           <input type="text" id="modal-masa" required class="w-full p-2.5 bg-slate-100 border border-slate-300 rounded-xl text-xs font-bold text-slate-700" />
         </div>
       </div>
 
       <div>
-        <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Nama Pemulang *</label>
-        <input type="text" id="modal-nama-pemulang" required placeholder="Masukkan nama penuh anda" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-600 outline-none" />
+        <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Returned By (Full Name) *</label>
+        <input type="text" id="modal-nama-pemulang" required placeholder="Enter your full name" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-600 outline-none" />
       </div>
       
       <div>
-        <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Keadaan Peralatan Semasa Pulang</label>
+        <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Equipment Condition Upon Return</label>
         <select id="modal-kondisi" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold">
-          <option value="Baik">Baik & Lengkap (Remote / Kabel Cukup)</option>
-          <option value="Rosak">Ada Masalah / Rosak / Kabel Hilang</option>
+          <option value="Baik">Good & Complete (Remote / Cables Intact)</option>
+          <option value="Rosak">Faulty / Damaged / Missing Cables</option>
         </select>
       </div>
 
       <div class="flex gap-2.5 pt-2">
-        <button onclick="closeReturnModal()" class="flex-1 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-slate-600">Batal</button>
-        <button id="btn-confirm-return" onclick="confirmReturn()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-bold shadow">Sahkan Pulang</button>
+        <button onclick="closeReturnModal()" class="flex-1 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-slate-600">Cancel</button>
+        <button id="btn-confirm-return" onclick="confirmReturn()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-bold shadow">Confirm Return</button>
       </div>
     </div>
   </div>
@@ -217,8 +217,8 @@
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg hidden z-50 text-center max-w-xs"></div>
 
   <script>
-    // TAMPAL WEB APP URL GOOGLE APPS SCRIPT ANDA DI BAWAH:
-    const API_URL = "PASTE_URL_APPS_SCRIPT_ANDA_DI_SINI";
+    // PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BELOW:
+    const API_URL = "PASTE_YOUR_APPS_SCRIPT_URL_HERE";
 
     let state = { lcds: [], activeLoans: [] };
     let selectedReturn = null;
@@ -278,7 +278,7 @@
 
     async function fetchData() {
       setFormDateTime();
-      if (API_URL.includes("PASTE_URL")) {
+      if (API_URL.includes("PASTE_YOUR")) {
         state.lcds = [
           { id: "LCD001", brand: "PANASONIC", serial: "DH3110046", tag: "9/17", status: "Available" },
           { id: "LCD010", brand: "EPSON", serial: "5X00785", tag: "3/18", status: "Available" },
@@ -300,7 +300,7 @@
           renderUI();
         }
       } catch (e) {
-        showToast("Gagal memuat turun data. Sila semak internet.", true);
+        showToast("Failed to load data. Please check your internet connection.", true);
       } finally {
         document.getElementById('loading').classList.add('hidden');
         if (document.getElementById('tab-pulang').classList.contains('hidden') && document.getElementById('tab-senarai').classList.contains('hidden')) {
@@ -318,32 +318,32 @@
       document.getElementById('count-total').textContent = state.lcds.length;
 
       const select = document.getElementById('select-lcd');
-      select.innerHTML = '<option value="">-- Pilih Unit LCD Tersedia --</option>';
+      select.innerHTML = '<option value="">-- Select Available LCD Unit --</option>';
       available.forEach(item => {
         const opt = document.createElement('option');
         opt.value = JSON.stringify(item);
-        opt.textContent = `${item.id} | No. Tandaan: ${item.tag} (${item.brand})`;
+        opt.textContent = `${item.id} | Tag No: ${item.tag} (${item.brand})`;
         select.appendChild(opt);
       });
       document.getElementById('lcd-specs-box').classList.add('hidden');
 
       const loanList = document.getElementById('active-loans-list');
       if (state.activeLoans.length === 0) {
-        loanList.innerHTML = `<div class="bg-white p-8 rounded-2xl border border-slate-200 text-center text-sm text-slate-500">Tiada LCD sedang dipinjam buat masa ini.</div>`;
+        loanList.innerHTML = `<div class="bg-white p-8 rounded-2xl border border-slate-200 text-center text-sm text-slate-500">No LCD units are currently on loan.</div>`;
       } else {
         loanList.innerHTML = state.activeLoans.map(loan => `
           <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between gap-3">
             <div>
               <div class="flex items-center gap-2 flex-wrap">
                 <span class="bg-purple-100 text-purple-900 text-xs font-extrabold px-2 py-0.5 rounded">${loan.lcdId} (${loan.brand})</span>
-                <span class="text-xs font-bold text-slate-600">Tandaan: ${loan.tag}</span>
+                <span class="text-xs font-bold text-slate-600">Tag: ${loan.tag}</span>
               </div>
               <p class="font-bold text-sm text-slate-900 mt-1">${loan.nama}</p>
               <p class="text-xs text-slate-500">${loan.idPeminjam} • ${loan.courseCode} (Sem ${loan.semester})</p>
-              <p class="text-[11px] text-slate-400 mt-0.5">Pinjam: ${loan.tarikhPinjam}, ${loan.masaPinjam}</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">Borrowed: ${loan.tarikhPinjam}, ${loan.masaPinjam}</p>
             </div>
             <button onclick="openReturnModal('${loan.loanId}', '${loan.lcdId}', '${loan.brand}', '${loan.tag}', '${loan.nama.replace(/'/g, "\\'")}')" class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shrink-0 shadow-sm">
-              Pulangkan
+              Return
             </button>
           </div>
         `).join('');
@@ -352,4 +352,135 @@
       const allList = document.getElementById('all-lcd-list');
       allList.innerHTML = state.lcds.map(item => {
         const isAvail = item.status === 'Available';
-        const badgeClass = isAvail ? 'bg-emerald-100 text-emerald-800' : (item.status === 'Dipinjam' ? 'bg-amber-100 text-amber-800' : 'bg-red-1
+        const badgeClass = isAvail ? 'bg-emerald-100 text-emerald-800' : (item.status === 'Dipinjam' ? 'bg-amber-100 text-amber-800' : 'bg-red-100 text-red-800');
+        const statusLabel = isAvail ? 'Available' : (item.status === 'Dipinjam' ? 'On Loan' : 'Faulty');
+        return `
+          <div class="bg-white p-3.5 rounded-xl border border-slate-200 flex items-center justify-between">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-extrabold text-sm text-slate-900">${item.id}</span>
+                <span class="text-xs bg-slate-100 text-slate-700 px-2 py-0.5 rounded font-semibold">Tag No: ${item.tag}</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">${item.brand} • Serial No: ${item.serial}</p>
+            </div>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full ${badgeClass}">${statusLabel}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function submitBorrow(e) {
+      e.preventDefault();
+      if (API_URL.includes("PASTE_YOUR")) {
+        showToast("Please paste your Apps Script URL in the code first!", true);
+        return;
+      }
+
+      const btn = document.getElementById('btn-submit-borrow');
+      btn.disabled = true;
+      btn.textContent = "Submitting record...";
+
+      const lcdObj = JSON.parse(document.getElementById('select-lcd').value);
+      const payload = {
+        action: "borrow",
+        tarikh: document.getElementById('input-tarikh').value.trim(),
+        masa: document.getElementById('input-masa').value.trim(),
+        nama: document.getElementById('input-nama').value.trim(),
+        idPeminjam: document.getElementById('input-id').value.trim(),
+        courseCode: document.getElementById('input-course').value.trim().toUpperCase(),
+        semester: document.getElementById('input-semester').value,
+        phone: document.getElementById('input-phone').value.trim(),
+        lecturer: document.getElementById('input-lecturer').value.trim(),
+        lcdId: lcdObj.id,
+        brand: lcdObj.brand,
+        tag: lcdObj.tag,
+        serial: lcdObj.serial
+      };
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify(payload)
+        });
+        const result = await res.json();
+        if (result.status === "success") {
+          showToast("Loan record saved successfully!");
+          document.getElementById('borrowForm').reset();
+          setFormDateTime();
+          await fetchData();
+        } else {
+          showToast(result.message, true);
+          await fetchData();
+        }
+      } catch (err) {
+        showToast("Network error while submitting.", true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Confirm LCD Loan";
+      }
+    }
+
+    function openReturnModal(loanId, lcdId, brand, tag, namaPeminjam) {
+      selectedReturn = { loanId, lcdId };
+      const { tarikh, masa } = getCurrentDateTime();
+      document.getElementById('modal-tarikh').value = tarikh;
+      document.getElementById('modal-masa').value = masa;
+      document.getElementById('modal-nama-pemulang').value = namaPeminjam;
+      document.getElementById('modal-info').textContent = `Unit: ${lcdId} (${brand}) | Tag No: ${tag}`;
+      document.getElementById('returnModal').classList.remove('hidden');
+      document.getElementById('returnModal').classList.add('flex');
+    }
+
+    function closeReturnModal() {
+      document.getElementById('returnModal').classList.add('hidden');
+      document.getElementById('returnModal').classList.remove('flex');
+      selectedReturn = null;
+    }
+
+    async function confirmReturn() {
+      if (!selectedReturn) return;
+      const namaPemulang = document.getElementById('modal-nama-pemulang').value.trim();
+      if (!namaPemulang) {
+        showToast("Please enter the returner's name!", true);
+        return;
+      }
+
+      const btn = document.getElementById('btn-confirm-return');
+      btn.disabled = true;
+      btn.textContent = "Processing...";
+
+      const payload = {
+        action: "return",
+        loanId: selectedReturn.loanId,
+        lcdId: selectedReturn.lcdId,
+        tarikhPulang: document.getElementById('modal-tarikh').value.trim(),
+        masaPulang: document.getElementById('modal-masa').value.trim(),
+        namaPemulang: namaPemulang,
+        kondisi: document.getElementById('modal-kondisi').value
+      };
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify(payload)
+        });
+        const result = await res.json();
+        if (result.status === "success") {
+          showToast("LCD return recorded successfully!");
+          closeReturnModal();
+          await fetchData();
+        } else {
+          showToast(result.message, true);
+        }
+      } catch (err) {
+        showToast("Error confirming return.", true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Confirm Return";
+      }
+    }
+
+    fetchData();
+  </script>
+</body>
+</html>
