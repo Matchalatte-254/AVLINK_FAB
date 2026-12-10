@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#4c1d95" />
+  <title>AVLINK FAB - Sistem Pinjaman LCD</title>
+  <link rel="manifest" href="manifest.json" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { -webkit-tap-highlight-color: transparent; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .loader { border: 3px solid #e2e8f0; border-top: 3px solid #5b21b6; border-radius: 50%; width: 24px; height: 24px; animation: spin 0.8s linear infinite; }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 pb-24">
+
+  <!-- Header -->
+  <header class="bg-gradient-to-r from-purple-950 via-purple-900 to-indigo-900 text-white px-4 py-4 shadow-md sticky top-0 z-20">
+    <div class="max-w-lg mx-auto flex items-center justify-between">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="bg-amber-400 text-purple-950 text-xs font-extrabold px-2 py-0.5 rounded">UiTM FAB</span>
+          <h1 class="text-lg font-bold tracking-tight">AVLINK LCD</h1>
+        </div>
+        <p class="text-xs text-purple-200 mt-0.5">Bilik AV, Fakulti Alam Bina</p>
+      </div>
+      <button onclick="fetchData()" class="bg-white/15 hover:bg-white/25 active:scale-95 transition p-2 rounded-lg text-xs font-medium flex items-center gap-1">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+        Refresh
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-lg mx-auto px-4 pt-4">
+
+    <!-- Status Summary Cards -->
+    <div class="grid grid-cols-3 gap-2.5 mb-5">
+      <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm text-center">
+        <p class="text-xs text-slate-500 font-medium">Tersedia</p>
+        <p id="count-available" class="text-2xl font-extrabold text-emerald-600 mt-0.5">-</p>
+      </div>
+      <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm text-center">
+        <p class="text-xs text-slate-500 font-medium">Dipinjam</p>
+        <p id="count-borrowed" class="text-2xl font-extrabold text-amber-600 mt-0.5">-</p>
+      </div>
+      <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm text-center">
+        <p class="text-xs text-slate-500 font-medium">Jumlah Unit</p>
+        <p id="count-total" class="text-2xl font-extrabold text-slate-700 mt-0.5">-</p>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="flex bg-slate-200/80 p-1 rounded-xl mb-5">
+      <button id="tab-btn-pinjam" onclick="switchTab('pinjam')" class="flex-1 py-2.5 text-sm font-bold rounded-lg bg-white text-purple-900 shadow-sm transition">
+        Pinjam LCD
+      </button>
+      <button id="tab-btn-pulang" onclick="switchTab('pulang')" class="flex-1 py-2.5 text-sm font-bold rounded-lg text-slate-600 transition">
+        Pulangkan LCD
+      </button>
+      <button id="tab-btn-senarai" onclick="switchTab('senarai')" class="flex-1 py-2.5 text-sm font-bold rounded-lg text-slate-600 transition">
+        Status Unit
+      </button>
+    </div>
+
+    <!-- Loading Indicator -->
+    <div id="loading" class="flex flex-col items-center justify-center py-12">
+      <div class="loader mb-3"></div>
+      <p class="text-sm text-slate-500">Menyambung ke pangkalan data Bilik AV...</p>
+    </div>
+
+    <!-- TAB 1: BORANG PINJAM -->
+    <section id="tab-pinjam" class="hidden">
+      <form id="borrowForm" onsubmit="submitBorrow(event)" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+        <h2 class="text-base font-bold text-slate-800 border-b pb-2">Borang Pinjaman LCD</h2>
+
+        <!-- Tarikh & Masa Automatik -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Tarikh *</label>
+            <input type="text" id="input-tarikh" required class="w-full p-2.5 bg-slate-100 border border-slate-300 rounded-xl text-sm font-semibold text-slate-700" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Masa *</label>
+            <input type="text" id="input-masa" required class="w-full p-2.5 bg-slate-100 border border-slate-300 rounded-xl text-sm font-semibold text-slate-700" />
+          </div>
+        </div>
+
+        <!-- Pemilihan Unit LCD -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Pilih Unit LCD (No. Tandaan) *</label>
+          <select id="select-lcd" onchange="onSelectLCD()" required class="w-full p-3 bg-purple-50 border border-purple-300 rounded-xl text-sm font-bold text-purple-950 focus:ring-2 focus:ring-purple-700 outline-none">
+            <option value="">-- Sila Pilih Unit LCD --</option>
+          </select>
+        </div>
+
+        <!-- Paparan Automatik Brand, No Tandaan, No Siri -->
+        <div id="lcd-specs-box" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-3 grid grid-cols-3 gap-2 text-center">
+          <div>
+            <p class="text-[10px] font-bold uppercase text-slate-400">Brand LCD</p>
+            <p id="spec-brand" class="text-xs font-extrabold text-slate-800 mt-0.5">-</p>
+          </div>
+          <div class="border-x border-slate-200">
+            <p class="text-[10px] font-bold uppercase text-slate-400">No. Tandaan</p>
+            <p id="spec-tag" class="text-xs font-extrabold text-purple-900 mt-0.5">-</p>
+          </div>
+          <div>
+            <p class="text-[10px] font-bold uppercase text-slate-400">No. Siri</p>
+            <p id="spec-serial" class="text-xs font-extrabold text-slate-800 mt-0.5">-</p>
+          </div>
+        </div>
+
+        <!-- Maklumat Peminjam -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Nama Penuh *</label>
+          <input type="text" id="input-nama" required placeholder="Contoh: Ahmad Daniel Bin Zulkifli" class="w-full p-3 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-purple-700 outline-none" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Student / Staff ID *</label>
+            <input type="text" id="input-id" required placeholder="2024123456" class="w-full p-3 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-purple-700 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Phone Number *</label>
+            <input type="tel" id="input-phone" required placeholder="0123456789" class="w-full p-3 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-purple-700 outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Course Code *</label>
+            <input type="text" id="input-course" required placeholder="Contoh: AP243" class="w-full p-3 bg-slate-50 border border-slate-300 rounded-xl text-sm uppercase focus:ring-2 focus:ring-purple-700 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Semester *</label>
+            <select id="input-semester" required class="w-full p-3 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-purple-700 outline-none">
+              <option value="">-- Pilih --</option>
+              <option value="1">Semester 1</option>
+              <option value="2">Semester 2</option>
+              <option value="3">Semester 3</option>
+              <option value="4">Semester 4</option>
+              <option value="5">Semester 5</option>
+              <option value="6">Semester 6</option>
+              <option value="7">Semester 7</option>
+              <option value="8">Semester 8</option>
+              <option value="Staf/Pensyarah">Staf / Pensyarah</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Lecturer's Name *</label>
+          <input type="text" id="input-lecturer" required placeholder="Contoh: Dr. Siti Aminah / En. Hafiz" class="w-full p-3 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-purple-700 outline-none" />
+        </div>
+
+        <button type="submit" id="btn-submit-borrow" class="w-full bg-purple-900 hover:bg-purple-800 active:scale-[0.99] text-white font-bold py-3.5 rounded-xl shadow-md transition text-sm">
+          Sahkan Pinjaman LCD
+        </button>
+      </form>
+    </section>
+
+    <!-- TAB 2: PULANGKAN LCD -->
+    <section id="tab-pulang" class="hidden space-y-3">
+      <div class="bg-amber-50 border border-amber-200 p-3 rounded-xl text-xs text-amber-800">
+        Pilih rekod pinjaman aktif di bawah untuk merekodkan pemulangan LCD ke Bilik AV.
+      </div>
+      <div id="active-loans-list" class="space-y-3"></div>
+    </section>
+
+    <!-- TAB 3: SENARAI SEMUA ASET LCD -->
+    <section id="tab-senarai" class="hidden space-y-2.5">
+      <div id="all-lcd-list" class="space-y-2.5"></div>
+    </section>
+
+  </main>
+
+  <!-- Modal Pemulangan -->
+  <div id="returnModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4">
+      <h3 class="text-base font-bold text-slate-900 border-b pb-2">Borang Pemulangan LCD</h3>
+      <p id="modal-info" class="text-xs bg-purple-50 text-purple-950 p-2.5 rounded-lg font-medium"></p>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Tarikh Pulang *</label>
+          <input type="text" id="modal-tarikh" required class="w-full p-2.5 bg-slate-100 border border-slate-300 rounded-xl text-xs font-bold text-slate-700" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Masa Pulang *</label>
+          <input type="text" id="modal-masa" required class="w-full p-2.5 bg-slate-100 border border-slate-300 rounded-xl text-xs font-bold text-slate-700" />
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Nama Pemulang *</label>
+        <input type="text" id="modal-nama-pemulang" required placeholder="Masukkan nama penuh anda" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-600 outline-none" />
+      </div>
+      
+      <div>
+        <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Keadaan Peralatan Semasa Pulang</label>
+        <select id="modal-kondisi" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold">
+          <option value="Baik">Baik & Lengkap (Remote / Kabel Cukup)</option>
+          <option value="Rosak">Ada Masalah / Rosak / Kabel Hilang</option>
+        </select>
+      </div>
+
+      <div class="flex gap-2.5 pt-2">
+        <button onclick="closeReturnModal()" class="flex-1 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-slate-600">Batal</button>
+        <button id="btn-confirm-return" onclick="confirmReturn()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-bold shadow">Sahkan Pulang</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg hidden z-50 text-center max-w-xs"></div>
+
+  <script>
+    // TAMPAL WEB APP URL GOOGLE APPS SCRIPT ANDA DI BAWAH:
+    const API_URL = "PASTE_URL_APPS_SCRIPT_ANDA_DI_SINI";
+
+    let state = { lcds: [], activeLoans: [] };
+    let selectedReturn = null;
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    function getCurrentDateTime() {
+      const now = new Date();
+      const tarikh = now.toLocaleDateString('en-GB');
+      const masa = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+      return { tarikh, masa };
+    }
+
+    function setFormDateTime() {
+      const { tarikh, masa } = getCurrentDateTime();
+      document.getElementById('input-tarikh').value = tarikh;
+      document.getElementById('input-masa').value = masa;
+    }
+
+    function showToast(msg, isError = false) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = `fixed bottom-5 left-1/2 -translate-x-1/2 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg z-50 text-center max-w-xs ${isError ? 'bg-red-600' : 'bg-emerald-700'}`;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 3500);
+    }
+
+    function switchTab(tab) {
+      ['pinjam', 'pulang', 'senarai'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.add('hidden');
+        const btn = document.getElementById(`tab-btn-${t}`);
+        btn.classList.remove('bg-white', 'text-purple-900', 'shadow-sm');
+        btn.classList.add('text-slate-600');
+      });
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+      const activeBtn = document.getElementById(`tab-btn-${tab}`);
+      activeBtn.classList.add('bg-white', 'text-purple-900', 'shadow-sm');
+      activeBtn.classList.remove('text-slate-600');
+      if (tab === 'pinjam') setFormDateTime();
+    }
+
+    function onSelectLCD() {
+      const val = document.getElementById('select-lcd').value;
+      const box = document.getElementById('lcd-specs-box');
+      if (!val) {
+        box.classList.add('hidden');
+        return;
+      }
+      const lcd = JSON.parse(val);
+      document.getElementById('spec-brand').textContent = lcd.brand;
+      document.getElementById('spec-tag').textContent = lcd.tag;
+      document.getElementById('spec-serial').textContent = lcd.serial;
+      box.classList.remove('hidden');
+    }
+
+    async function fetchData() {
+      setFormDateTime();
+      if (API_URL.includes("PASTE_URL")) {
+        state.lcds = [
+          { id: "LCD001", brand: "PANASONIC", serial: "DH3110046", tag: "9/17", status: "Available" },
+          { id: "LCD010", brand: "EPSON", serial: "5X00785", tag: "3/18", status: "Available" },
+          { id: "LCD014", brand: "TOSHIBA", serial: "12617DQ", tag: "61/80", status: "Available" }
+        ];
+        renderUI();
+        document.getElementById('loading').classList.add('hidden');
+        switchTab('pinjam');
+        return;
+      }
+
+      document.getElementById('loading').classList.remove('hidden');
+      try {
+        const res = await fetch(API_URL);
+        const data = await res.json();
+        if (data.status === 'success') {
+          state.lcds = data.lcds;
+          state.activeLoans = data.activeLoans;
+          renderUI();
+        }
+      } catch (e) {
+        showToast("Gagal memuat turun data. Sila semak internet.", true);
+      } finally {
+        document.getElementById('loading').classList.add('hidden');
+        if (document.getElementById('tab-pulang').classList.contains('hidden') && document.getElementById('tab-senarai').classList.contains('hidden')) {
+          switchTab('pinjam');
+        }
+      }
+    }
+
+    function renderUI() {
+      const available = state.lcds.filter(x => x.status === 'Available');
+      const borrowed = state.lcds.filter(x => x.status === 'Dipinjam');
+
+      document.getElementById('count-available').textContent = available.length;
+      document.getElementById('count-borrowed').textContent = borrowed.length;
+      document.getElementById('count-total').textContent = state.lcds.length;
+
+      const select = document.getElementById('select-lcd');
+      select.innerHTML = '<option value="">-- Pilih Unit LCD Tersedia --</option>';
+      available.forEach(item => {
+        const opt = document.createElement('option');
+        opt.value = JSON.stringify(item);
+        opt.textContent = `${item.id} | No. Tandaan: ${item.tag} (${item.brand})`;
+        select.appendChild(opt);
+      });
+      document.getElementById('lcd-specs-box').classList.add('hidden');
+
+      const loanList = document.getElementById('active-loans-list');
+      if (state.activeLoans.length === 0) {
+        loanList.innerHTML = `<div class="bg-white p-8 rounded-2xl border border-slate-200 text-center text-sm text-slate-500">Tiada LCD sedang dipinjam buat masa ini.</div>`;
+      } else {
+        loanList.innerHTML = state.activeLoans.map(loan => `
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="bg-purple-100 text-purple-900 text-xs font-extrabold px-2 py-0.5 rounded">${loan.lcdId} (${loan.brand})</span>
+                <span class="text-xs font-bold text-slate-600">Tandaan: ${loan.tag}</span>
+              </div>
+              <p class="font-bold text-sm text-slate-900 mt-1">${loan.nama}</p>
+              <p class="text-xs text-slate-500">${loan.idPeminjam} • ${loan.courseCode} (Sem ${loan.semester})</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">Pinjam: ${loan.tarikhPinjam}, ${loan.masaPinjam}</p>
+            </div>
+            <button onclick="openReturnModal('${loan.loanId}', '${loan.lcdId}', '${loan.brand}', '${loan.tag}', '${loan.nama.replace(/'/g, "\\'")}')" class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shrink-0 shadow-sm">
+              Pulangkan
+            </button>
+          </div>
+        `).join('');
+      }
+
+      const allList = document.getElementById('all-lcd-list');
+      allList.innerHTML = state.lcds.map(item => {
+        const isAvail = item.status === 'Available';
+        const badgeClass = isAvail ? 'bg-emerald-100 text-emerald-800' : (item.status === 'Dipinjam' ? 'bg-amber-100 text-amber-800' : 'bg-red-1
